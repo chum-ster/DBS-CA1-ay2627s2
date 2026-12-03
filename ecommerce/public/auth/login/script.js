@@ -26,7 +26,11 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
     // Check if response is ok
     if (!res.ok && res.status !== 401) {
-      showMessage(msgEl, `Server error: ${res.status} ${res.statusText}`, "error");
+      showMessage(
+        msgEl,
+        `Server error: ${res.status} ${res.statusText}`,
+        "error",
+      );
       submitBtn.disabled = false;
       submitBtn.textContent = "Login";
       return;
@@ -44,21 +48,27 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
       setTimeout(() => {
         if (parseInt(data.member.role) === 1) {
-          window.location.href = "/admin/dashboard/salesOrderSummary";
+          window.location.href = "/homepage.html";
         } else {
           window.location.href = "/product/retrieve";
         }
       }, 1000);
-
     } else {
-      showMessage(msgEl, data.message || "Login failed. Please try again.", "error");
+      showMessage(
+        msgEl,
+        data.message || "Login failed. Please try again.",
+        "error",
+      );
       submitBtn.disabled = false;
       submitBtn.textContent = "Login";
     }
-
   } catch (err) {
     console.error("Login error:", err);
-    showMessage(msgEl, "Cannot connect to server. Is the app running?", "error");
+    showMessage(
+      msgEl,
+      "Cannot connect to server. Is the app running?",
+      "error",
+    );
     submitBtn.disabled = false;
     submitBtn.textContent = "Login";
   }

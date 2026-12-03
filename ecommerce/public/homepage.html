@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home – HydroMax Shop</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        background: #e2e8f0;
+        margin-left: 0.5rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1.25rem;
+      }
+      .card h2 {
+        margin-top: 0;
+        font-size: 1.1rem;
+      }
+      .card p {
+        color: #475569;
+        font-size: 0.95rem;
+      }
+      a.btn,
+      button {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.5rem 0.9rem;
+        border-radius: 6px;
+        border: 1px solid #0f172a;
+        background: #0f172a;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #ffffff;
+        color: #0f172a;
+      }
+      #admin-section {
+        display: none;
+        margin-top: 1.25rem;
+      }
+      .notice {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        background: #fef9c3;
+        border: 1px solid #fde047;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong id="welcome-text">Welcome</strong>
+        <span id="role-badge" class="badge">Guest</span>
+      </div>
+      <button id="logout-btn" class="secondary" type="button">Log Out</button>
+    </header>
+
+    <div id="session-notice" class="notice" style="display: none">
+      No active session found in browser storage. You can still preview links
+      below or
+      <a href="/auth/login">log in</a>.
+    </div>
+
+    <main>
+      <section class="grid" aria-label="Main navigation">
+        <article class="card">
+          <h2>Browse Products</h2>
+          <p>View available HydroMax bottles and product details.</p>
+          <a class="btn" href="/product/retrieve">View Products</a>
+        </article>
+
+        <article class="card">
+          <h2>Reviews &amp; Comments</h2>
+          <p>Browse reviews or manage product reviews and replies.</p>
+          <a class="btn" href="/review/retrieve">Go to Reviews</a>
+        </article>
+      </section>
+
+      <section id="admin-section" class="card" aria-label="Admin dashboard">
+        <h2>Admin Sales Order Summary</h2>
+        <p>View aggregated sales order summaries and admin reporting.</p>
+        <a class="btn" href="/admin/dashboard/salesOrderSummary"
+          >Open Sales Summary</a
+        >
+      </section>
+    </main>
+
+    <script>
+      const token = localStorage.getItem("token");
+      const memberId = localStorage.getItem("memberId");
+      const username = localStorage.getItem("username");
+      const roleRaw = localStorage.getItem("role");
+      const roleNum = parseInt(roleRaw, 10);
+
+      const welcomeText = document.getElementById("welcome-text");
+      const roleBadge = document.getElementById("role-badge");
+      const adminSection = document.getElementById("admin-section");
+      const sessionNotice = document.getElementById("session-notice");
+      const logoutBtn = document.getElementById("logout-btn");
+
+      if (username || token || memberId) {
+        welcomeText.textContent = `Welcome back, ${username || "Member"}`;
+        if (roleNum === 1) {
+          roleBadge.textContent = "Admin";
+          adminSection.style.display = "block";
+        } else {
+          roleBadge.textContent = "Member";
+        }
+      } else {
+        sessionNotice.style.display = "block";
+      }
+
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("memberId");
+        localStorage.removeItem("username");
+        localStorage.removeItem("role");
+        window.location.href = "/auth/login";
+      });
+    </script>
+  </body>
+</html>
