@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <nav class="navbar">
+        <a href="/product/retrieve" class="nav-link active">Products</a>
+        <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
+        <a href="/review/create" class="nav-link">Create Review</a>
+        <div class="nav-user">
+          <span id="navUsername">User</span>
+          <button type="button" class="btn-logout" onclick="logout()">
+            Logout
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <h1>Products</h1>
+        <span id="productCount" class="product-count">Showing 0 products</span>
+      </div>
+
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+
+      <section class="toolbar" aria-label="Filter and sort products">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search by name or description..."
+          aria-label="Search products"
+        />
+
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="">All Categories</option>
+          <option value="Bottle">Bottle</option>
+          <option value="Tumbler">Tumbler</option>
+          <option value="Accessory">Accessory</option>
+        </select>
+
+        <select id="sortFilter" aria-label="Sort products">
+          <option value="">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name: A to Z</option>
+        </select>
+      </section>
+
+      <section
+        id="productGrid"
+        class="product-grid"
+        aria-live="polite"
+      ></section>
+
+      <section
+        class="reviews-panel-section"
+        aria-label="Product reviews and comments"
+      >
+        <h2>Product Reviews</h2>
+        <div id="productReviewsPanel">
+          <p class="muted">
+            Select "View Reviews" on any product card to load reviews and
+            comments.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
