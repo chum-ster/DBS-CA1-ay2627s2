@@ -1,0 +1,352 @@
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-tint: #f2f6ef;
+  --text: #27302a;
+  --muted: #5c6960;
+  --border: #d8e2d5;
+
+  --matcha: #dcefd9;
+  --matcha-border: #b7dbb3;
+  --matcha-text: #24532b;
+
+  --oat: #efe9dc;
+  --oat-border: #ddd2be;
+  --oat-text: #5a4726;
+
+  --clay: #fae6d6;
+  --clay-border: #ecc8ae;
+  --clay-text: #7c3f1d;
+
+  --dew: #dfeff0;
+  --dew-border: #b8d8da;
+  --dew-text: #235458;
+
+  --rose: #f9dfe2;
+  --rose-border: #ebb9bf;
+  --rose-text: #7d2935;
+
+  --honey: #fef3c7;
+  --honey-border: #f3d58d;
+  --star: #d99b1e;
+
+  --radius: 16px;
+  --shadow-sm: 0 4px 14px rgba(39, 48, 42, 0.05);
+  --shadow-md: 0 12px 28px rgba(36, 83, 43, 0.09);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 20px 56px;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(
+      circle at 12% 4%,
+      rgba(220, 239, 217, 0.72),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 92% 12%,
+      rgba(250, 230, 214, 0.65),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(223, 239, 240, 0.55),
+      transparent 46%
+    ),
+    var(--bg);
+  line-height: 1.55;
+}
+
+/* Navigation */
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  max-width: 1200px;
+  margin: 0 auto 28px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-link,
+.navbar a {
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.nav-link:hover,
+.navbar a:hover {
+  color: var(--text);
+  background: var(--surface-tint);
+}
+
+.nav-link.active,
+.navbar a.active {
+  color: var(--matcha-text);
+  background: var(--matcha);
+  border: 1px solid var(--matcha-border);
+}
+
+.nav-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#navUsername {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--oat-text);
+  background: var(--oat);
+  border: 1px solid var(--oat-border);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+/* Layout & Header */
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+  color: var(--matcha-text);
+}
+
+.eyebrow {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--clay-text);
+  background: var(--clay);
+  border: 1px solid var(--clay-border);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.status-message {
+  min-height: 22px;
+  margin: 0 0 18px;
+  font-weight: 600;
+  color: var(--dew-text);
+}
+
+.status-message.error {
+  color: var(--rose-text);
+}
+
+/* Review Cards */
+.review-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--matcha);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.review-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--matcha-border);
+}
+
+.review-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.review-star.filled {
+  color: var(--star);
+}
+
+.review-star.empty {
+  color: #e5dec9;
+}
+
+.review-meta {
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.review-actions .btn,
+.review-actions a {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--dew-border);
+  background: var(--dew);
+  color: var(--dew-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.review-actions a:hover {
+  background: #cbe4e6;
+}
+
+.review-actions a[href*="delete"] {
+  border-color: var(--rose-border);
+  background: var(--rose);
+  color: var(--rose-text);
+}
+
+.review-actions a[href*="delete"]:hover {
+  background: #f3c8cd;
+}
+
+/* Comments Panel */
+.comments-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--clay-border);
+  border-radius: 14px;
+}
+
+.comment-item {
+  margin-top: 10px;
+  padding: 9px 13px;
+  background: var(--surface);
+  border-radius: 12px;
+  border-left: 4px solid var(--matcha-border);
+}
+
+.comment-replies {
+  margin-left: 20px;
+}
+
+.comment-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.comment-form input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.94rem;
+}
+
+.comment-form input:focus {
+  outline: 3px solid rgba(183, 219, 179, 0.7);
+  border-color: #7fb87a;
+}
+
+/* Buttons */
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--oat-border);
+  border-radius: 12px;
+  background: var(--surface-tint);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+button:hover {
+  background: var(--oat);
+}
+
+.comment-form button[type="submit"] {
+  background: var(--matcha);
+  border-color: var(--matcha-border);
+  color: var(--matcha-text);
+}
+
+.comment-form button[type="submit"]:hover {
+  background: #c7e5c3;
+}
+
+.btn-logout,
+#logoutBtn {
+  border-color: var(--rose-border);
+  color: var(--rose-text);
+  background: var(--rose);
+}
+
+.btn-logout:hover,
+#logoutBtn:hover {
+  background: #f3c8cd;
+}

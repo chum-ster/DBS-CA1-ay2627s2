@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Reviews</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <nav class="navbar">
+        <a href="/product/retrieve" class="nav-link">Products</a>
+        <a href="/review/retrieve/all" class="nav-link active">My Reviews</a>
+        <a href="/review/create" class="nav-link">Create Review</a>
+        <div class="nav-user">
+          <span id="navUsername"></span>
+          <button id="logoutBtn" class="btn-logout" type="button">
+            Logout
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <h1>Product Reviews</h1>
+      </div>
+      <p
+        id="statusMessage"
+        class="status-message"
+        role="status"
+        aria-live="polite"
+      ></p>
+      <section id="reviewsContainer" aria-live="polite"></section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
