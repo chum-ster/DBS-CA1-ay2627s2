@@ -292,34 +292,9 @@ function filterProducts() {
   renderProducts(filtered);
 }
 
-async function loadProductReviews(productId) {
-  const token = localStorage.getItem("token");
-  const container = document.getElementById("productReviewsPanel");
-  if (!container) return;
-
-  localStorage.setItem("selectedProductId", productId);
-
-  try {
-    const res = await fetch(
-      `/api/product/retrieve/${encodeURIComponent(productId)}`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
-    if (handleAuthFailure(res)) return;
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.success === false) {
-      showError(data.message || "Failed to load product reviews.");
-      return;
-    }
-
-    const reviews = data.reviews || data.product?.reviews || [];
-    renderReviewsPanel(container, productId, reviews);
-  } catch (err) {
-    console.error(err);
-    showError("Network error while loading reviews.");
-  }
+function loadProductReviews(productId) {
+  localStorage.setItem("selectedProductId", String(productId));
+  window.location.href = `/product/retrieve/singleRetrieve?id=${encodeURIComponent(productId)}`;
 }
 
 function buildCommentTree(comments) {

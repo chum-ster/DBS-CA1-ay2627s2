@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Reviews & Comments</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar-wrapper">
+      <nav class="navbar" aria-label="Primary">
+        <div class="nav-links">
+          <a href="/product/retrieve">Products</a>
+          <a href="/review/retrieve/all">My Reviews</a>
+          <a href="/review/create">Create Review</a>
+        </div>
+        <div class="nav-user">
+          <span id="navUsername" class="user-pill">User</span>
+          <button
+            type="button"
+            id="logoutBtn"
+            class="logout-pill"
+            onclick="logout()"
+          >
+            Logout
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-wrapper">
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+
+      <section class="card">
+        <div class="card-header">
+          <h1>Retrieve Single Product</h1>
+          <a href="/product/retrieve" class="btn-back">← Back to Products</a>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="product-summary-table" aria-label="Product details">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Unit Price</th>
+                <th>Country</th>
+                <th>Product Type</th>
+                <th>Image</th>
+                <th>Manufactured On</th>
+              </tr>
+            </thead>
+            <tbody id="productDetailBody">
+              <tr>
+                <td colspan="7" class="muted-cell">
+                  Loading product details...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card reviews-card">
+        <div class="card-header">
+          <h2>Reviews For This Product</h2>
+        </div>
+        <div id="productReviewsPanel"></div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
