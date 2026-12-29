@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Update Review</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar-wrapper">
+      <nav class="navbar" aria-label="Primary">
+        <div class="nav-links">
+          <a href="/product/retrieve">Products</a>
+          <a href="/review/retrieve/all">My Reviews</a>
+          <a href="/review/create">Create Review</a>
+        </div>
+        <div class="nav-user">
+          <span id="navUsername" class="user-pill">User</span>
+          <button type="button" id="logoutBtn" class="logout-pill">
+            Logout
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-wrapper">
+      <section class="card">
+        <div class="card-header">
+          <h1>Update Review</h1>
+          <p class="subtitle">
+            Edit the rating or comment for one of your existing product reviews.
+          </p>
+        </div>
+
+        <form id="updateReviewForm" novalidate>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="reviewId">Review ID</label>
+              <input
+                type="number"
+                id="reviewId"
+                name="reviewId"
+                min="1"
+                step="1"
+                placeholder="e.g. 12"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="rating">Rating</label>
+              <select id="rating" name="rating" required>
+                <option value="">Select rating</option>
+                <option value="1">1 ★</option>
+                <option value="2">2 ★★</option>
+                <option value="3">3 ★★★</option>
+                <option value="4">4 ★★★★</option>
+                <option value="5">5 ★★★★★</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reviewText">Updated Review</label>
+            <textarea
+              id="reviewText"
+              name="reviewText"
+              rows="5"
+              placeholder="Write your updated review here..."
+              required
+            ></textarea>
+          </div>
+
+          <div
+            id="statusMessage"
+            class="status-message"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <div class="form-actions">
+            <a href="/review/retrieve/all" class="btn btn-secondary"
+              >Back to Reviews</a
+            >
+            <button type="submit" id="submitBtn" class="btn btn-primary">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

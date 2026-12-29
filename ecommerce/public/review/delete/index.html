@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delete Review</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="navbar-wrapper">
+      <nav class="navbar" aria-label="Primary">
+        <div class="nav-links">
+          <a href="/product/retrieve">Products</a>
+          <a href="/review/retrieve/all">My Reviews</a>
+          <a href="/review/create">Create Review</a>
+        </div>
+        <div class="nav-user">
+          <span id="navUsername" class="user-pill">User</span>
+          <button type="button" id="logoutBtn" class="logout-pill">
+            Logout
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-wrapper">
+      <section class="card">
+        <div class="card-header">
+          <h1>Delete Review</h1>
+          <p class="subtitle">
+            Permanently remove one of your reviews along with all of its
+            associated comments.
+          </p>
+        </div>
+
+        <form id="deleteReviewForm" novalidate>
+          <div class="form-group">
+            <label for="reviewId">Review ID</label>
+            <input
+              type="number"
+              id="reviewId"
+              name="reviewId"
+              min="1"
+              step="1"
+              placeholder="e.g. 12"
+              required
+            />
+          </div>
+
+          <div
+            id="statusMessage"
+            class="status-message"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <div class="form-actions">
+            <a href="/review/retrieve/all" class="btn btn-secondary"
+              >Back to Reviews</a
+            >
+            <button type="submit" id="submitBtn" class="btn btn-danger">
+              Delete Review
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

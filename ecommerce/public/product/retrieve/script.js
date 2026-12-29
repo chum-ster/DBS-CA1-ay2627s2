@@ -47,7 +47,7 @@ function getCurrentMemberId() {
 }
 
 function handleAuthFailure(res) {
-  if (res.status === 401 || res.status === 403) {
+  if (res.status === 401) {
     localStorage.removeItem("token");
     localStorage.removeItem("username");
     localStorage.removeItem("memberId");
@@ -59,15 +59,63 @@ function handleAuthFailure(res) {
 }
 
 // =============================================================
-// Create a comment on a review (supports optional nested reply)
+// Create a comment or nested reply on a review
 // =============================================================
-async function createComment(reviewId, parentCommentId = null) {
+async function submitCommentRequest(
+  reviewId,
+  commentText,
+  parentCommentId = null,
+  productId = null,
+) {
   const token = localStorage.getItem("token");
   if (!token) {
     window.location.href = "/auth/login";
-    return;
+    return false;
   }
 
+  try {
+    const res = await fetch(
+      `/api/review/${encodeURIComponent(reviewId)}/comments`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          commentText,
+          parentCommentId: parentCommentId ?? null,
+        }),
+      },
+    );
+
+    if (handleAuthFailure(res)) return false;
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) {
+      showError(data.message || "Failed to post comment.");
+      return false;
+    }
+
+    showMessage(
+      parentCommentId ? "Reply posted." : "Comment posted.",
+      "success",
+    );
+
+    const targetProductId =
+      productId || localStorage.getItem("selectedProductId");
+    if (targetProductId) {
+      await loadProductReviews(targetProductId);
+    }
+    return true;
+  } catch (err) {
+    console.error(err);
+    showError("Network error while posting comment.");
+    return false;
+  }
+}
+
+async function createComment(reviewId, parentCommentId = null) {
   const input =
     document.getElementById(`commentInput-${reviewId}`) ||
     document.querySelector(`[data-comment-input="${reviewId}"]`);
@@ -86,42 +134,16 @@ async function createComment(reviewId, parentCommentId = null) {
     return;
   }
 
-  try {
-    const res = await fetch(
-      `/api/review/${encodeURIComponent(resolvedReviewId)}/comments`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          commentText,
-          parentCommentId: parentCommentId ?? null,
-        }),
-      },
-    );
+  const productId =
+    input?.dataset.productId || localStorage.getItem("selectedProductId");
 
-    if (handleAuthFailure(res)) return;
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.success === false) {
-      showError(data.message || "Failed to post comment.");
-      return;
-    }
-
-    if (input) input.value = "";
-    showMessage("Comment posted.", "success");
-
-    const productId =
-      input?.dataset.productId || localStorage.getItem("selectedProductId");
-    if (productId) {
-      await loadProductReviews(productId);
-    }
-  } catch (err) {
-    console.error(err);
-    showError("Network error while posting comment.");
-  }
+  const ok = await submitCommentRequest(
+    resolvedReviewId,
+    commentText,
+    parentCommentId,
+    productId,
+  );
+  if (ok && input) input.value = "";
 }
 
 // =============================================================
@@ -278,9 +300,12 @@ async function loadProductReviews(productId) {
   localStorage.setItem("selectedProductId", productId);
 
   try {
-    const res = await fetch(`/api/product/${encodeURIComponent(productId)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await fetch(
+      `/api/product/retrieve/${encodeURIComponent(productId)}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    );
     if (handleAuthFailure(res)) return;
 
     const data = await res.json().catch(() => ({}));
@@ -295,6 +320,107 @@ async function loadProductReviews(productId) {
     console.error(err);
     showError("Network error while loading reviews.");
   }
+}
+
+function buildCommentTree(comments) {
+  const map = new Map();
+  const roots = [];
+
+  comments.forEach((c) => {
+    const id = c.commentId ?? c.id;
+    map.set(id, {
+      id,
+      memberId: c.memberId ?? c.member_id,
+      username: c.memberUsername ?? c.username ?? "Member",
+      parentCommentId: c.parentCommentId ?? c.parent_comment_id ?? null,
+      text: c.commentText ?? c.comment_text ?? "",
+      createdAt: c.createdAt ?? c.created_at ?? null,
+      replies: [],
+    });
+  });
+
+  map.forEach((node) => {
+    if (node.parentCommentId && map.has(node.parentCommentId)) {
+      map.get(node.parentCommentId).replies.push(node);
+    } else {
+      roots.push(node);
+    }
+  });
+
+  return roots;
+}
+
+function renderCommentThread(
+  nodes,
+  reviewId,
+  productId,
+  currentMemberId,
+  depth = 0,
+) {
+  const list = document.createElement("ul");
+  list.className = "comment-thread";
+  if (depth > 0) {
+    list.style.marginLeft = "18px";
+    list.style.paddingLeft = "10px";
+    list.style.borderLeft = "2px solid var(--matcha-300, #b8cfb0)";
+  }
+
+  nodes.forEach((c) => {
+    const li = document.createElement("li");
+    li.className = "comment-item";
+
+    const header = document.createElement("div");
+    header.className = "comment-meta";
+    const stamp = c.createdAt
+      ? ` • ${new Date(c.createdAt).toLocaleString()}`
+      : "";
+    header.textContent = `${c.username}${stamp}`;
+
+    const body = document.createElement("p");
+    body.className = "comment-text";
+    body.textContent = c.text;
+
+    const actions = document.createElement("div");
+    actions.className = "comment-actions";
+
+    const replyBtn = document.createElement("button");
+    replyBtn.type = "button";
+    replyBtn.className = "btn-reply";
+    replyBtn.textContent = "Reply";
+    replyBtn.addEventListener("click", () => {
+      const replyText = window.prompt(`Reply to ${c.username}:`);
+      if (!replyText || !replyText.trim()) return;
+      submitCommentRequest(reviewId, replyText.trim(), c.id, productId);
+    });
+    actions.appendChild(replyBtn);
+
+    if (currentMemberId && String(c.memberId) === currentMemberId) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-delete-comment";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => deleteComment(c.id, productId));
+      actions.appendChild(delBtn);
+    }
+
+    li.append(header, body, actions);
+
+    if (c.replies.length > 0) {
+      li.appendChild(
+        renderCommentThread(
+          c.replies,
+          reviewId,
+          productId,
+          currentMemberId,
+          depth + 1,
+        ),
+      );
+    }
+
+    list.appendChild(li);
+  });
+
+  return list;
 }
 
 function renderReviewsPanel(container, productId, reviews) {
@@ -314,13 +440,21 @@ function renderReviewsPanel(container, productId, reviews) {
     card.className = "review-card";
 
     const author = document.createElement("p");
-    author.textContent = `Member: ${rev.memberUsername || "Member"}`;
+    author.textContent = `Member: ${rev.memberUsername || rev.username || "Member"}`;
 
+    const ratingVal = Number(rev.rating) || 0;
     const rating = document.createElement("p");
-    rating.textContent = `Rating: ${"★".repeat(Number(rev.rating) || 0)}${"☆".repeat(Math.max(0, 5 - (Number(rev.rating) || 0)))}`;
+    rating.textContent = `Rating: ${"★".repeat(ratingVal)}${"☆".repeat(Math.max(0, 5 - ratingVal))}`;
 
     const text = document.createElement("p");
-    text.textContent = `Review Text: ${rev.reviewText || ""}`;
+    text.textContent = `Review Text: ${rev.reviewText ?? rev.review_text ?? ""}`;
+
+    const updatedRaw = rev.updatedAt ?? rev.lastUpdated ?? rev.updated_at;
+    const updated = document.createElement("p");
+    updated.textContent = `Last Updated: ${updatedRaw ? new Date(updatedRaw).toLocaleString() : "N/A"}`;
+
+    const commentBox = document.createElement("div");
+    commentBox.className = "comments-section";
 
     const commentInput = document.createElement("input");
     commentInput.type = "text";
@@ -333,32 +467,17 @@ function renderReviewsPanel(container, productId, reviews) {
     postBtn.textContent = "Post Comment";
     postBtn.addEventListener("click", () => createComment(reviewId));
 
-    card.append(author, rating, text, commentInput, postBtn);
+    commentBox.append(commentInput, postBtn);
 
-    const comments = Array.isArray(rev.comments) ? rev.comments : [];
-    comments.forEach((c) => {
-      const commentId = c.commentId ?? c.id;
-      const row = document.createElement("div");
-      row.className = "comment-item";
-      if (c.parentCommentId) row.style.marginLeft = "18px";
+    const flatComments = Array.isArray(rev.comments) ? rev.comments : [];
+    if (flatComments.length > 0) {
+      const tree = buildCommentTree(flatComments);
+      commentBox.appendChild(
+        renderCommentThread(tree, reviewId, productId, currentMemberId, 0),
+      );
+    }
 
-      const line = document.createElement("span");
-      line.textContent = `${c.memberUsername || "Member"}: ${c.commentText || ""}`;
-      row.appendChild(line);
-
-      if (currentMemberId && String(c.memberId) === currentMemberId) {
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.textContent = "Delete";
-        delBtn.addEventListener("click", () =>
-          deleteComment(commentId, productId),
-        );
-        row.appendChild(delBtn);
-      }
-
-      card.appendChild(row);
-    });
-
+    card.append(author, rating, text, updated, commentBox);
     container.appendChild(card);
   });
 }

@@ -7,7 +7,10 @@ const handlePgError = (res, err) => {
   if (message.includes("does not exist")) {
     return res.status(404).json({ success: false, message });
   }
-  if (message.includes("not authorized")) {
+  if (
+    message.includes("not authorized") ||
+    message.includes("Review authors")
+  ) {
     return res.status(403).json({ success: false, message });
   }
   if (
